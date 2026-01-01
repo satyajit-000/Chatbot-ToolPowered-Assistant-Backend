@@ -1,14 +1,13 @@
-from chat.models import ChatRoom, ChatMessage
+from chat.models import ChatRoom
 from langgraph.graph import StateGraph, START, END
 from langgraph.prebuilt import ToolNode, tools_condition
 from .tools import * # import all tools
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.sqlite import SqliteSaver
 from langchain_core.messages import HumanMessage, AIMessage, SystemMessage, BaseMessage
-from chatbot.checkpointer import DjangoCheckpointer
 from typing import TypedDict, Annotated, Generator
 from langgraph.graph.message import add_messages
-import os, json
+import os
 from django.db import connection
 from django.db.models import Q
 
@@ -246,7 +245,6 @@ def get_chat_history(thread_id: str, user_id: int):
             'role': 'user' if isinstance(msg, HumanMessage) else 'assistant',
             'content': msg.content,
             'id': msg.id,
-            # 'tool_calls': json.dumps(msg.tool_calls) or None if isinstance(msg, AIMessage) else None,
         }
         for msg in messages
         if msg.content and isinstance(msg, (HumanMessage, AIMessage))
